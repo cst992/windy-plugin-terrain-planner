@@ -2,7 +2,7 @@ import type { ExternalPluginConfig } from '@windy/interfaces';
 
 const config: ExternalPluginConfig = {
     name: 'windy-plugin-terrain-planner',
-    version: '0.2.6',
+    version: '0.2.7',
     icon: '🏔️',
     title: 'Terrain Planner',
     description: 'Experimental geographic visualization only. Not a navigation aid or flight planning system.',

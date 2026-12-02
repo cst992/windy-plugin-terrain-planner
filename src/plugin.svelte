@@ -1,5 +1,7 @@
 <script lang="ts">
     import config from './pluginConfig';
+    import { isMobileOrTablet } from '@windy/rootScope';
+    import { tap } from './tap';
     import { onMount, tick } from 'svelte';
     import { referenceDifference } from './validation';
     import { DEFAULT_DETAIL, validDetail, type Detail } from './detail';
@@ -84,18 +86,18 @@
     export const onopen = (_params: unknown) => {};
 </script>
 
-<div class="tp-panel" aria-label={config.title}>
+<div class="tp-panel" class:tp-touch={isMobileOrTablet} aria-label={config.title}>
     <div class="tp-header">
         <strong>{config.icon} {config.title}</strong>
-        <div class="tp-header-actions"><small>v{config.version}</small><button type="button" class="tp-gear tp-inspect" class:tp-armed={pointArmed} disabled={!enabled} aria-label="Inspect terrain point" title="Inspect terrain point" aria-pressed={pointArmed} on:click={togglePoint}>⌖</button><button type="button" class="tp-gear" aria-label="Terrain settings" title="Terrain settings" on:click={openSettings}>⚙</button></div>
+        <div class="tp-header-actions"><small>v{config.version}</small><button type="button" class="tp-gear tp-inspect" class:tp-armed={pointArmed} disabled={!enabled} aria-label="Inspect terrain point" title="Inspect terrain point" aria-pressed={pointArmed} use:tap={togglePoint}>⌖</button><button type="button" class="tp-gear" aria-label="Terrain settings" title="Terrain settings" use:tap={openSettings}>⚙</button></div>
     </div>
     <div class="tp-alt-row">
-        <button type="button" aria-label="Decrease altitude by 500 feet" disabled={altitude <= MIN} on:click={() => changeAltitude(-STEP)}>−</button>
+        <button type="button" aria-label="Decrease altitude by 500 feet" disabled={altitude <= MIN} use:tap={() => changeAltitude(-STEP)}>−</button>
         <div class="tp-alt" aria-live="polite">
             <strong>{altitude.toLocaleString('en-US')} ft</strong>
             <small>MSL · {Math.round(altitude * 0.3048).toLocaleString('en-US')} m</small>
         </div>
-        <button type="button" aria-label="Increase altitude by 500 feet" disabled={altitude >= MAX} on:click={() => changeAltitude(STEP)}>+</button>
+        <button type="button" aria-label="Increase altitude by 500 feet" disabled={altitude >= MAX} use:tap={() => changeAltitude(STEP)}>+</button>
     </div>
     <input class="tp-range" aria-label="Planned altitude in feet MSL" type="range" min={MIN} max={MAX} step={STEP} bind:value={altitude} />
     <div class="tp-bands" aria-label="Terrain clearance bands in feet">
@@ -105,12 +107,12 @@
         <div><span class="tp-green"></span><span>&gt;{bands.yellow}′</span></div>
     </div>
     <div class="tp-controls">
-        <button type="button" class="tp-toggle" role="switch" aria-checked={enabled} aria-label="Terrain overlay" on:click={toggleTerrain}><span class="tp-track" class:tp-on={enabled}><span class="tp-knob"></span></span><span>Terrain</span></button>
+        <button type="button" class="tp-toggle" role="switch" aria-checked={enabled} aria-label="Terrain overlay" use:tap={toggleTerrain}><span class="tp-track" class:tp-on={enabled}><span class="tp-knob"></span></span><span>Terrain</span></button>
         <label class="tp-opacity">{opacity}% <input type="range" min="30" max="100" step="5" bind:value={opacity} aria-label="Terrain opacity" /></label>
     </div>
     <div class="tp-note" aria-live="polite">
         <div class="tp-status" title={status}>{pointArmed ? "Tap map to sample DEM · ⌖ cancel" : status}</div>
-        <div class="tp-warning"><button type="button" class="tp-notice-link" on:click={openSafety}>NOT FOR NAVIGATION · NO OBSTACLES ⓘ</button></div>
+        <div class="tp-warning"><button type="button" class="tp-notice-link" use:tap={openSafety}>NOT FOR NAVIGATION · NO OBSTACLES ⓘ</button></div>
         <div class="tp-credits"><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen/AWS</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OFM</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OSM</a></div>
         {#if settingsError}<div>{settingsError}</div>{/if}
     </div>
@@ -233,5 +235,20 @@
     .tp-safety h3 {color:#ffc18b;font-size:14px;}
     .tp-compare {border-top:1px solid #38424d;padding:8px 0;}
     .tp-compare small {display:block;color:#c5ced6;white-space:normal;}
+    /* Windy small mobile layout: use its available width without increasing the host height. */
+    .tp-panel.tp-touch {width:100%;max-width:100%;min-width:0; padding:6px 10px; margin:0;}
+    .tp-panel.tp-touch .tp-alt-row {gap:12px;}
+    .tp-panel.tp-touch .tp-alt-row button {min-width:38px;height:34px;}
+    .tp-panel.tp-touch .tp-gear {min-width:32px;width:32px;height:28px;}
+    .tp-panel.tp-touch .tp-header-actions {gap:3px;}
+    .tp-panel.tp-touch .tp-range {appearance:none;-webkit-appearance:none; box-sizing:border-box; height:28px; margin:0; padding:0; background:transparent; border:0; border-radius:0; touch-action:pan-y;}
+    .tp-panel.tp-touch .tp-range::-webkit-slider-runnable-track {height:9px;background:#c5ced6;border-radius:8px;}
+    .tp-panel.tp-touch .tp-range::-webkit-slider-thumb {-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-7.5px;background:#e6ad2e;border:2px solid #f3d17b;border-radius:50%;box-shadow:0 1px 3px #0008;}
+    .tp-panel.tp-touch .tp-range::-moz-range-track {height:9px;background:#c5ced6;border-radius:8px;}
+    .tp-panel.tp-touch .tp-range::-moz-range-thumb {width:20px;height:20px;background:#e6ad2e;border:2px solid #f3d17b;border-radius:50%;}
+    .tp-panel button {touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+    .tp-panel.tp-touch .tp-opacity input[type=range] {width:90px;}
+    .tp-panel.tp-touch .tp-toggle {height:24px;}
+    .tp-panel.tp-touch .tp-note {margin-top:1px;}
     @media(max-height:500px) { .tp-settings { max-height:calc(100vh - 20px); } }
 </style>
