@@ -1,5 +1,6 @@
 <script lang="ts">
     import config from './pluginConfig';
+    import BrandLogo from './BrandLogo.svelte';
     import { isMobileOrTablet } from '@windy/rootScope';
     import { tap } from './tap';
     import { onMount, tick } from 'svelte';
@@ -13,6 +14,13 @@
     let enabled = false;
     let accepted = false;
     let safetyDialog:HTMLDialogElement;
+    let aboutDialog: HTMLDialogElement;
+    function openAbout() {
+        if (aboutDialog && !aboutDialog.open) {
+            try { aboutDialog.showModal(); } catch { status = 'About unavailable on this browser'; }
+        }
+    }
+    function aboutToSafety() { aboutDialog.close(); openSafety(); }
     let referenceFt:number|undefined = undefined;
     $: comparison = point?.kind === 'terrain' && point.meters !== null ? referenceDifference(point.meters, referenceFt) : null;
     function openSafety(){ if(safetyDialog && !safetyDialog.open) {try{safetyDialog.showModal();}catch{status='Open usage notice to enable terrain';}} }
@@ -88,7 +96,7 @@
 
 <div class="tp-panel" class:tp-touch={isMobileOrTablet} aria-label={config.title}>
     <div class="tp-header">
-        <strong>{config.icon} {config.title}</strong>
+        <button type="button" class="tp-brand" aria-label="About Elevation Ruler" title="About Elevation Ruler" use:tap={openAbout}><span class="tp-brand-icon"><BrandLogo instance="header" /></span><strong>{config.title}</strong></button>
         <div class="tp-header-actions"><small>v{config.version}</small><button type="button" class="tp-gear tp-inspect" class:tp-armed={pointArmed} disabled={!enabled} aria-label="Inspect terrain point" title="Inspect terrain point" aria-pressed={pointArmed} use:tap={togglePoint}>⌖</button><button type="button" class="tp-gear" aria-label="Terrain settings" title="Terrain settings" use:tap={openSettings}>⚙</button></div>
     </div>
     <div class="tp-alt-row">
@@ -99,10 +107,10 @@
         </div>
         <button type="button" aria-label="Increase altitude by 500 feet" disabled={altitude >= MAX} use:tap={() => changeAltitude(STEP)}>+</button>
     </div>
-    <input class="tp-range" aria-label="Planned altitude in feet MSL" type="range" min={MIN} max={MAX} step={STEP} bind:value={altitude} />
-    <div class="tp-bands" aria-label="Terrain clearance bands in feet">
+    <input class="tp-range" aria-label="Reference elevation in feet MSL" type="range" min={MIN} max={MAX} step={STEP} bind:value={altitude} />
+    <div class="tp-bands" aria-label="Relative elevation bands in feet">
         <div><span class="tp-red"></span><span>≥ ALT</span></div>
-        <div title="Orange: positive clearance up to the orange limit"><span class="tp-orange"></span><span>≤{bands.orange}′</span></div>
+        <div title="Orange: positive elevation difference up to the orange limit"><span class="tp-orange"></span><span>≤{bands.orange}′</span></div>
         <div title="Yellow: above orange limit, up to yellow limit"><span class="tp-yellow"></span><span>≤{bands.yellow}′</span></div>
         <div><span class="tp-green"></span><span>&gt;{bands.yellow}′</span></div>
     </div>
@@ -133,8 +141,20 @@
     </div>
     <label class="tp-setting-row tp-detail-row"><div><strong>Terrain detail</strong><small>More detail uses more tiles. Limited by view size and device.</small></div><select bind:value={draftDetail}><option value="standard">Standard</option><option value="auto">Auto</option><option value="high">High</option></select></label>
     <p class="tp-settings-intro">Grid spacing is not source accuracy. Gray hatch: unknown/unclassified. Confirmed ocean: transparent. Experimental visualization — not for navigation. No obstacle data.</p>
-    <p class="tp-settings-intro">DEM: Mapzen/AWS · mixed sources; vertical datum not verified per tile. <button type="button" on:click={()=>{settingsDialog.close();openSafety();}}>Usage notice / TR</button></p>
+    <p class="tp-settings-intro">DEM: Mapzen/AWS · mixed sources; vertical datum not verified per tile. <button type="button" on:click={()=>{settingsDialog.close();openSafety();}}>Usage notice / TR</button> <button type="button" use:tap={()=>{settingsDialog.close();openAbout();}}>About</button></p>
     <div class="tp-settings-actions"><button type="button" on:click={resetDraft}>Defaults</button><button type="button" on:click={() => settingsDialog.close()}>Cancel</button><button type="button" class="tp-apply" disabled={!draftValid} on:click={applySettings}>Apply</button></div>
+</dialog>
+
+<dialog class="tp-settings tp-about" bind:this={aboutDialog} aria-labelledby="er-about-title">
+    <div class="tp-settings-header"><strong id="er-about-title">About</strong><button type="button" class="tp-close" aria-label="Close about" use:tap={()=>aboutDialog.close()}>×</button></div>
+    <div class="tp-about-brand"><div class="tp-about-logo"><BrandLogo instance="about" /></div><strong>{config.title}</strong><div class="tp-about-tagline">Your Altitude. Your Perspective.</div><small>Version {config.version} · Private beta · Free to use</small></div>
+    <p>Elevation Ruler is an independent, experimental Windy plugin for exploring terrain relative to a reference elevation. Change the reference to reveal elevation bands, ridges and valleys in a new perspective.</p>
+    <p>Features: adjustable color thresholds, shaded relief, terrain opacity, selectable detail and approximate point elevation estimates. Terrain data is not surveyed obstacle data; grid spacing does not establish accuracy.</p>
+    <p class="tp-about-warning"><strong>NOT FOR NAVIGATION · NO OBSTACLE DATA</strong><br/>Not a navigation aid, flight planning or terrain avoidance system. Green does not indicate safe conditions. Data may be inaccurate, incomplete or unavailable.</p>
+    <p><strong>Data &amp; attribution</strong><br/><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen/AWS terrain and source credits</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.</p>
+    <p>Known issue: touch controls may respond slowly in the mobile weather radar view. The cause has not been confirmed.</p>
+    <p>Independent project; not an official Windy product. No payment is required.</p>
+    <div class="tp-settings-actions"><button type="button" use:tap={aboutToSafety}>Usage &amp; liability / TR</button><button type="button" class="tp-apply" use:tap={()=>aboutDialog.close()}>Close</button></div>
 </dialog>
 
 <dialog class="tp-settings" bind:this={pointDialog} aria-label="Terrain point sample">
@@ -251,4 +271,19 @@
     .tp-panel.tp-touch .tp-toggle {height:24px;}
     .tp-panel.tp-touch .tp-note {margin-top:1px;}
     @media(max-height:500px) { .tp-settings { max-height:calc(100vh - 20px); } }
+    /* Preserve the compact host layout; brand title opens About. */
+    .tp-panel .tp-brand {display:flex;align-items:center;gap:4px;min-width:0;flex:1;width:auto;height:24px;padding:0;background:transparent;border:0;font:600 11px/1.1 system-ui,sans-serif;text-align:left;color:#fff;}
+    .tp-brand strong {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .tp-brand-icon {display:block;flex:none;width:24px;}
+    .tp-panel .tp-brand:focus-visible {outline:2px solid #e6cb43;outline-offset:1px;}
+    .tp-panel.tp-touch .tp-brand {height:28px;font-size:12px;}
+    .tp-about {width:min(400px,calc(100vw - 32px));}
+    .tp-about-brand {display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;margin:12px 0;}
+    .tp-about-logo {display:block;width:100%;max-width:280px;}
+    .tp-about-brand strong {font-size:21px;letter-spacing:.2px;}
+    .tp-about-tagline {font-size:13px;color:#c5ced6;}
+    .tp-about-brand small {color:#c5ced6;font-size:11px;}
+    .tp-about p {display:block;white-space:normal;overflow-wrap:anywhere;margin:10px 0;}
+    .tp-about a {color:#e7cba1;text-decoration:underline;white-space:normal;}
+    .tp-about-warning {color:#ffc18b;border-top:1px solid #38424d;border-bottom:1px solid #38424d;padding:8px 0;}
 </style>
