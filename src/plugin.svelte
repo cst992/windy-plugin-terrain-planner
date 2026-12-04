@@ -131,7 +131,7 @@
     <div class="tp-note" aria-live="polite">
         <div class="tp-status" title={status}>{pointArmed ? "Tap map to sample DEM · ⌖ cancel" : status}</div>
         <div class="tp-warning"><button type="button" class="tp-notice-link" use:tap={openSafety}>NOT FOR NAVIGATION · NO OBSTACLES ⓘ</button></div>
-        <div class="tp-credits"><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen/AWS</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OFM</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OSM</a></div>
+        <div class="tp-credits"><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OFM</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></div>
         {#if settingsError}<div>{settingsError}</div>{/if}
     </div>
 </div>
@@ -157,11 +157,12 @@
 
 <dialog class="tp-settings tp-about" bind:this={aboutDialog} aria-labelledby="er-about-title">
     <div class="tp-settings-header"><strong id="er-about-title">About</strong><button type="button" class="tp-close" aria-label="Close about" use:tap={()=>aboutDialog.close()}>×</button></div>
-    <div class="tp-about-brand"><div class="tp-about-logo"><BrandLogo instance="about" /></div><strong>{config.title}</strong><div class="tp-about-tagline">Your Altitude. Your Perspective.</div><small>Version {config.version} · Private beta · Free to use</small></div>
+    <div class="tp-about-brand"><div class="tp-about-logo"><BrandLogo instance="about" /></div><strong>{config.title}</strong><div class="tp-about-tagline">Your Altitude. Your Perspective.</div><small>Version {config.version} · Free to use</small></div>
     <p>Elevation Ruler is an independent, experimental Windy plugin for exploring terrain relative to a reference elevation. Change the reference to reveal elevation bands, ridges and valleys in a new perspective.</p>
     <p>Features: adjustable color thresholds, shaded relief, terrain opacity, selectable detail and approximate point elevation estimates. Terrain data is not surveyed obstacle data; grid spacing does not establish accuracy.</p>
     <p class="tp-about-warning"><strong>NOT FOR NAVIGATION · NO OBSTACLE DATA</strong><br/>Not a navigation aid, flight planning or terrain avoidance system. Green does not indicate safe conditions. Data may be inaccurate, incomplete or unavailable.</p>
-    <p><strong>Data &amp; attribution</strong><br/><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen/AWS terrain and source credits</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.</p>
+    <p><strong>Data &amp; attribution</strong><br/><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen/AWS terrain and source credits</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.</p>
+    <p>Data requests: the plugin retrieves map tiles from AWS and OpenFreeMap. These providers may receive IP addresses and requested tile coordinates. Settings are stored locally in the browser.</p>
     <p>Known issue: touch controls may respond slowly in the mobile weather radar view. The cause has not been confirmed.</p>
     <p>Independent project; not an official Windy product. No payment is required.</p>
     {#if showSupport}
@@ -203,9 +204,9 @@
 </dialog>
 
 <style>
-    .tp-panel { box-sizing: border-box; display: block; position: relative; width: 238px; max-height: min(174px, calc(100dvh - 100px)); overflow: auto; max-width: calc(100vw - 24px); padding: 6px 8px; background: #1a1f24; color: #fff; border: 1px solid #67717b; border-radius: 9px; font-family: system-ui, sans-serif; font-size: 12px; line-height: 1.2; box-shadow: 0 3px 14px #0005; }
+    .tp-panel { box-sizing: border-box; display: block; position: relative; width: 270px; max-height: min(174px, calc(100dvh - 100px)); overflow: auto; max-width: calc(100vw - 24px); padding: 4px 8px; background: #1a1f24; color: #fff; border: 1px solid #67717b; border-radius: 9px; font-family: system-ui, sans-serif; font-size: 12px; line-height: 1.2; box-shadow: 0 3px 14px #0005; }
     .tp-header, .tp-alt-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .tp-header { margin-bottom: 2px; }
+    .tp-header { margin-bottom: 1px; }
     .tp-header small, .tp-alt small { color: #c5ced6; font-size: 11px; }
     .tp-alt { flex: 1; text-align: center; }
     .tp-alt strong { display: block; font-size: 21px; font-variant-numeric: tabular-nums; }
@@ -229,6 +230,7 @@
     .tp-on .tp-knob { transform:translateX(16px); }
     .tp-opacity { display:flex; gap:4px; align-items:center; color:white; white-space:nowrap; }
     .tp-opacity input[type=range] { width:62px; margin:0; }
+    .tp-note .tp-credits a { white-space:nowrap; overflow-wrap:normal; }
     .tp-note a { display:inline; white-space:normal; color:#e7cba1; text-decoration:underline; overflow-wrap:anywhere; }
     .tp-header-actions { display:flex; align-items:center; gap:5px; }
     .tp-panel .tp-gear { min-width:24px; width:24px; height:23px; font-size:16px; border:0; background:transparent; }

@@ -1,60 +1,50 @@
-# Windy Plugin Template
+# Elevation Ruler
 
-Template for development of Windy Plugins.
+**Your Altitude. Your Perspective.**
 
-**Documentation at: [https://docs.windy-plugins.com/](https://docs.windy-plugins.com/)**
+An independent, free Windy plugin for visualizing terrain relative to a selected reference elevation.
 
-**Documentation for the Leaflet GL library is at [https://windycom.github.io/LeafletGL/docs/](https://windycom.github.io/LeafletGL/docs/)**
+![Elevation Ruler preview (v0.3.0)](src/screenshot.jpg)
 
-## Quick start
+## Getting started
 
-- Install dependencies with `npm i`
-- Compile the plugin in watch mode with `npm start`
-- Navigate to <https://www.windy.com/developer-mode>
-- Load your plugin from the URL <https://localhost:9999/plugin.js>
-- Code away!
+1. Open Elevation Ruler in Windy and read the usage notice.
+2. Use a 2D map and zoom in to level 8 or closer.
+3. Select a reference elevation with the slider or +/- buttons (500 ft increments, 0–25,000 ft).
+4. Adjust opacity from 0–100%. Toggle Terrain to disable the overlay.
+5. Open settings to change color thresholds, hillshade intensity and terrain detail. Use the point inspection button to inspect an approximate DEM cell elevation.
 
-For running the examples:
+## Default color bands
 
-- Build the desired example in watch mode with `npm run example01` (or `example02`, etc.)
-- Load the example in Windy's developer mode using the URL <https://localhost:9999/example01/plugin.js>
+The difference is the selected reference elevation minus the DEM elevation, in feet.
 
-## Known issues
+| Color | Difference |
+| --- | --- |
+| Red | Zero or negative |
+| Orange | Greater than zero, up to 500 ft |
+| Yellow | Greater than 500, up to 1,000 ft |
+| Green | Greater than 1,000 ft |
 
-- In *example03* the boat orientation resets after the user zooms.
-This is likely related to Leaflet GL executing `zoom` events in slightly different order.
-Markers now also internally subscribe to the map's `zoom` event to update their CSS positioning,
-which likely executes *after* the user's `zoom` event in this example.
-- In *example04* map clicks within the rendered cycle do not fire the `singleclick` event, as they have before Leaflet LG.
+Gray hatch indicates unknown/unclassified data. Confirmed ocean may be transparent. Coverage and detail are limited by the view and device. Green does not mean safe.
 
-## CHANGELOG
+## Important notice
 
--   5.1.0
-    -   Added example 08: plugin storage, a per-user key/value store for plugins
--   5.0.0
-    -   Updated example code for the new Leaflet GL map library introduced in client v49.0.0
--   4.2.2
-    -   New plugins are marked as private by default
--   4.2.1
-    -   Updated `@windycom/plugin-devtools` for client v46.1.0
--   4.2.0
-    -   Fixed compiler sourcemap error
--   4.1.0
-    -   Updated plugin upload URL
--   4.0.0
-    -   Updated `@windycom/plugin-devtools` for client v45.0.0
--   3.0.0
-    -   Updated `@windycom/plugin-devtools` for client v42.2.0
--   2.0.0
-    -   Completely new version of the plugin system based in Windy client v42+
--   1.0.0
-    -   New rollup compiler, no more riot architecture
-    -   Updated examples for Windy client v39
--   0.4.0
-    -   Added `plugin-data-loader` to the Plugins API
--   0.3.0
-    -   Examples moved to examples dir
--   0.2.0
-    -   Fixed wrong examples
--   0.1.1
-    -   Initial version of this repo
+NOT FOR NAVIGATION. This experimental, uncertified tool is for general geographic visualization only. It is not a navigation aid, flight planning system or terrain/obstacle avoidance system. Do not use it for flight decisions, minimum altitudes, route selection or obstacle clearance. Data may be inaccurate, incomplete, outdated or unavailable. No verified obstacle data is included. Grid spacing is not source accuracy; vertical datum is not verified per tile. Use official current aeronautical information and approved equipment. Provided AS IS without warranties. To the extent permitted by law, developers and contributors disclaim liability arising from use or reliance. Nothing excludes liability that cannot lawfully be excluded.
+
+## Data and attribution
+
+- [Mapzen terrain tiles on AWS](https://registry.opendata.aws/terrain-tiles/) — [source-specific attribution and license terms](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- [OpenFreeMap](https://openfreemap.org/), [© OpenMapTiles](https://openmaptiles.org/), data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- The underlying data remain subject to their respective licenses.
+
+## Privacy and support
+
+The plugin stores terrain settings locally and requests map tiles from AWS and OpenFreeMap. Requests may disclose IP addresses and tile coordinates to those providers. Optional support is available through an external link on eligible desktop web environments only; no features require payment.
+
+## Known limitations
+
+Tested on desktop and iPhone during private beta. Android and iPad compatibility require separate verification. Mobile weather radar may delay touch controls. Coverage can be partial during map movement, network failures or changes in detail.
+
+## Development
+
+Built with the [Windy plugin template](https://github.com/windycom/windy-plugin-template). Install dependencies with `npm install`, then run `npm start` and open Windy's developer mode with the local development URL. This is an independent project, not an official Windy product.
