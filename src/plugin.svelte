@@ -151,7 +151,7 @@
     </div>
     <label class="tp-setting-row tp-detail-row"><div><strong>Terrain detail</strong><small>More detail uses more tiles. Limited by view size and device.</small></div><select bind:value={draftDetail}><option value="standard">Standard</option><option value="auto">Auto</option><option value="high">High</option></select></label>
     <p class="tp-settings-intro">Grid spacing is not source accuracy. Gray hatch: unknown/unclassified. Confirmed ocean: transparent. Experimental visualization — not for navigation. No obstacle data.</p>
-    <p class="tp-settings-intro">DEM: Mapzen/AWS · mixed sources; vertical datum not verified per tile. <button type="button" on:click={()=>{settingsDialog.close();openSafety();}}>Usage notice / TR</button> <button type="button" use:tap={()=>{settingsDialog.close();openAbout();}}>About</button></p>
+    <p class="tp-settings-intro">DEM: Mapzen/AWS · mixed sources; vertical datum not verified per tile. <button type="button" on:click={()=>{settingsDialog.close();openSafety();}}>Usage notice</button> <button type="button" use:tap={()=>{settingsDialog.close();openAbout();}}>About</button></p>
     <div class="tp-settings-actions"><button type="button" on:click={resetDraft}>Defaults</button><button type="button" on:click={() => settingsDialog.close()}>Cancel</button><button type="button" class="tp-apply" disabled={!draftValid} on:click={applySettings}>Apply</button></div>
 </dialog>
 
@@ -170,7 +170,7 @@
             <a class="er-support-link" href="https://buymeacoffee.com/thinkernots" target="_blank" rel="noopener noreferrer" on:click={(event) => { if (!checkSupport()) { event.preventDefault(); showSupport = false; } }}>☕ Buy me a coffee</a>
         </div>
     {/if}
-    <div class="tp-settings-actions"><button type="button" use:tap={aboutToSafety}>Usage &amp; liability / TR</button><button type="button" class="tp-apply" use:tap={()=>aboutDialog.close()}>Close</button></div>
+    <div class="tp-settings-actions"><button type="button" use:tap={aboutToSafety}>Usage &amp; liability</button><button type="button" class="tp-apply" use:tap={()=>aboutDialog.close()}>Close</button></div>
 </dialog>
 
 <dialog class="tp-settings" bind:this={pointDialog} aria-label="Terrain point sample">
@@ -194,16 +194,12 @@
 </dialog>
 
 <dialog class="tp-settings tp-safety" bind:this={safetyDialog} aria-label="Safety and liability notice" on:cancel|preventDefault={declineSafety}>
-    <div class="tp-settings-header"><strong>Usage notice / Kullanım uyarısı</strong></div>
+    <div class="tp-settings-header"><strong>Safety &amp; liability notice</strong></div>
     <h3>NOT FOR NAVIGATION</h3>
     <p>This experimental, uncertified tool is for general geographic visualization only. It is not a navigation aid, flight planning or terrain/obstacle avoidance system. Do not use it for flight decisions, minimum altitudes, route selection or obstacle clearance.</p>
     <p>Data may be inaccurate, incomplete, outdated or unavailable. Obstacles, wires and structures are not included as verified obstacle data. Green does not mean safe; transparent or missing areas do not mean clear terrain. Use official current aeronautical information and approved equipment.</p>
     <p>Provided AS IS, without warranties of accuracy, availability or fitness for any purpose. To the extent permitted by applicable law, the developers and contributors disclaim liability for losses, injury or damage arising from use or reliance. Nothing excludes liability that cannot lawfully be excluded.</p>
-    <h3>SEYRÜSEFER AMAÇLI KULLANILMAZ</h3>
-    <p>Bu deneysel, sertifikasız araç yalnızca genel coğrafi görselleştirme içindir. Seyrüsefer yardımcısı, uçuş planlama veya arazi/engel ikaz sistemi değildir. Uçuş kararları, asgari irtifa, rota seçimi veya engel açıklığı için kullanmayın.</p>
-    <p>Veriler hatalı, eksik, eski veya erişilemez olabilir. Doğrulanmış yapay engel verisi yoktur. Yeşil güvenli anlamına gelmez; şeffaf veya eksik alanlar engelsiz kabul edilmemelidir. Güncel resmî havacılık bilgilerini ve onaylı sistemleri kullanın.</p>
-    <p>Yazılım olduğu gibi, doğruluk, erişilebilirlik veya amaca uygunluk garantisi olmaksızın sunulur. Uygulanabilir hukukun izin verdiği ölçüde geliştiriciler ve katkıda bulunanlar kullanım veya güvenmeden doğan kayıp, zarar ve yaralanmalardan sorumluluk kabul etmez. Kanunen kaldırılamayan sorumluluklar saklıdır.</p>
-    <div class="tp-settings-actions"><button type="button" on:click={declineSafety}>Decline / Reddet</button><button type="button" class="tp-apply" on:click={acceptSafety}>I understand / Anladım</button></div>
+    <div class="tp-settings-actions"><button type="button" on:click={declineSafety}>Decline</button><button type="button" class="tp-apply" on:click={acceptSafety}>I understand</button></div>
 </dialog>
 
 <style>
