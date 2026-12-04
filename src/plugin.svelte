@@ -1,7 +1,8 @@
 <script lang="ts">
     import config from './pluginConfig';
     import BrandLogo from './BrandLogo.svelte';
-    import { isMobileOrTablet } from '@windy/rootScope';
+    import { isMobileOrTablet, isDesktop, target } from '@windy/rootScope';
+    import { allowSupportLink } from './support';
     import { tap } from './tap';
     import { onMount, tick } from 'svelte';
     import { referenceDifference } from './validation';
@@ -15,7 +16,16 @@
     let accepted = false;
     let safetyDialog:HTMLDialogElement;
     let aboutDialog: HTMLDialogElement;
+    let showSupport = false;
+    function checkSupport() {
+        try {
+            return allowSupportLink(target, isDesktop, isMobileOrTablet,
+                window.location.protocol, window.location.hostname,
+                navigator.userAgent, navigator.maxTouchPoints);
+        } catch { return false; }
+    }
     function openAbout() {
+        showSupport = checkSupport();
         if (aboutDialog && !aboutDialog.open) {
             try { aboutDialog.showModal(); } catch { status = 'About unavailable on this browser'; }
         }
@@ -116,7 +126,7 @@
     </div>
     <div class="tp-controls">
         <button type="button" class="tp-toggle" role="switch" aria-checked={enabled} aria-label="Terrain overlay" use:tap={toggleTerrain}><span class="tp-track" class:tp-on={enabled}><span class="tp-knob"></span></span><span>Terrain</span></button>
-        <label class="tp-opacity">{opacity}% <input type="range" min="30" max="100" step="5" bind:value={opacity} aria-label="Terrain opacity" /></label>
+        <label class="tp-opacity">{opacity}% <input type="range" min="0" max="100" step="5" bind:value={opacity} aria-label="Terrain opacity" /></label>
     </div>
     <div class="tp-note" aria-live="polite">
         <div class="tp-status" title={status}>{pointArmed ? "Tap map to sample DEM · ⌖ cancel" : status}</div>
@@ -154,6 +164,12 @@
     <p><strong>Data &amp; attribution</strong><br/><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Mapzen/AWS terrain and source credits</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.</p>
     <p>Known issue: touch controls may respond slowly in the mobile weather radar view. The cause has not been confirmed.</p>
     <p>Independent project; not an official Windy product. No payment is required.</p>
+    {#if showSupport}
+        <div class="er-support">
+            <p>If you enjoy Elevation Ruler, you can optionally support the project. All features remain free.</p>
+            <a class="er-support-link" href="https://buymeacoffee.com/thinkernots" target="_blank" rel="noopener noreferrer" on:click={(event) => { if (!checkSupport()) { event.preventDefault(); showSupport = false; } }}>☕ Buy me a coffee</a>
+        </div>
+    {/if}
     <div class="tp-settings-actions"><button type="button" use:tap={aboutToSafety}>Usage &amp; liability / TR</button><button type="button" class="tp-apply" use:tap={()=>aboutDialog.close()}>Close</button></div>
 </dialog>
 
@@ -286,4 +302,9 @@
     .tp-about p {display:block;white-space:normal;overflow-wrap:anywhere;margin:10px 0;}
     .tp-about a {color:#e7cba1;text-decoration:underline;white-space:normal;}
     .tp-about-warning {color:#ffc18b;border-top:1px solid #38424d;border-bottom:1px solid #38424d;padding:8px 0;}
+    .er-support {border-top:1px solid #38424d;margin:10px 0;padding:6px 0 4px;text-align:center;}
+    .er-support p {color:#c5ced6;font-size:12px;margin:4px 0 9px;}
+    .tp-about .er-support-link {display:flex;box-sizing:border-box;justify-content:center;align-items:center;min-height:40px;width:100%;padding:9px 12px;border-radius:7px;background:#ffdd00;color:#181818;text-decoration:none;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;}
+    .tp-about .er-support-link:hover {background:#ffe653;}
+    .tp-about .er-support-link:focus-visible {outline:2px solid #fff;outline-offset:3px;}
 </style>
