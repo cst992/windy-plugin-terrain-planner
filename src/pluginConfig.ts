@@ -2,7 +2,7 @@ import type { ExternalPluginConfig } from '@windy/interfaces';
 
 const config: ExternalPluginConfig = {
     name: 'windy-plugin-terrain-planner',
-    version: '1.0.0',
+    version: '1.0.1',
     icon: '🏔️',
     title: 'Elevation Ruler',
     description: 'Explore terrain relative to a chosen elevation with adjustable color bands and shaded relief. Experimental visualization only. Not for navigation.',
