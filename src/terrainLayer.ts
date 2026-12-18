@@ -82,7 +82,9 @@ export function createTerrain(onStatus:(message:string)=>void,onPoint?:(point:Po
     function add(tile:Tile,data:Data|null){
         const sw:[number,number]=[latAt(tile.y+1,tile.z),lonAt(tile.x,tile.z)];
         const ne:[number,number]=[latAt(tile.y,tile.z),lonAt(tile.x+1,tile.z)];
-        const layer=new L.ImageOverlay(render(data,altitude,thresholds,tile,strength),L.latLngBounds(sw,ne),{opacity,interactive:false,zIndex:layerOrder.TOPO_MAP+1});
+        const layer=new L.ImageOverlay(render(data,altitude,thresholds,tile,strength),L.latLngBounds(sw,ne),{opacity,interactive:false,...(typeof layerOrder?.TOPO_MAP === 'number'
+    ? { zIndex: layerOrder.TOPO_MAP + 1 }
+    : {})});
         layer.addTo(map);overlays.set(tile.key,{layer,data,alt:altitude,tile});
     }
     async function update(id:number){
